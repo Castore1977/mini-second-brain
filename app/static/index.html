@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mini Second Brain - Obsidian & Linear Glass UI</title>
+  <link rel="stylesheet" href="/static/styles.css?v=20261120">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Sidebar Sinistra -->
+    <aside class="sidebar">
+      <div class="brand-section">
+        <div class="brand-logo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2a9 9 0 0 0-9 9c0 3.6 2.1 6.7 5.2 8.1.3.1.5.4.5.8v1.6a1.5 1.5 0 0 0 1.5 1.5h3.6a1.5 1.5 0 0 0 1.5-1.5v-1.6c0-.4.2-.7.5-.8 3.1-1.4 5.2-4.5 5.2-8.1a9 9 0 0 0-9-9z"></path>
+            <path d="M9 10h.01M15 10h.01M9.5 15a3.5 3.5 0 0 0 5 0"></path>
+          </svg>
+        </div>
+        <div class="brand-title">
+          <h2>Second Brain</h2>
+          <span class="brand-badge">Local AI</span>
+        </div>
+      </div>
+
+      <!-- Navigazione Viste -->
+      <nav class="nav-menu">
+        <button class="nav-item active" data-view="view-ingest">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <span>1. Inserisci Fonti</span>
+        </button>
+        <button class="nav-item" data-view="view-vault">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+          <span>2. Esplora Vault</span>
+        </button>
+        <button class="nav-item" data-view="view-graph">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="6" cy="6" r="3"></circle>
+            <circle cx="18" cy="6" r="3"></circle>
+            <circle cx="18" cy="18" r="3"></circle>
+            <circle cx="6" cy="18" r="3"></circle>
+            <line x1="8.5" y1="7.5" x2="15.5" y2="16.5"></line>
+            <line x1="15.5" y1="7.5" x2="8.5" y2="16.5"></line>
+          </svg>
+          <span>3. Grafo Conoscenza</span>
+        </button>
+        <button class="nav-item" data-view="view-chat">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+          </svg>
+          <span>4. Chat RAG</span>
+        </button>
+      </nav>
+
+      <!-- Statistiche e Stato LLM -->
+      <div class="sidebar-status">
+        <div class="status-card">
+          <div class="status-header">
+            <span>Stato Archivio</span>
+            <button id="btn-quick-scan" title="Scansiona cartella input/ subito" class="btn-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-item"><span class="stat-val" id="stat-notes">0</span><span class="stat-lbl">Note</span></div>
+            <div class="stat-item"><span class="stat-val" id="stat-chunks">0</span><span class="stat-lbl">Chunk</span></div>
+            <div class="stat-item"><span class="stat-val" id="stat-tags">0</span><span class="stat-lbl">Tag</span></div>
+            <div class="stat-item"><span class="stat-val" id="stat-links">0</span><span class="stat-lbl">Link</span></div>
+          </div>
+          <div class="llm-indicator">
+            <span class="pulse-dot" id="llm-dot"></span>
+            <span id="llm-status-text">LLM: Inizializzazione...</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Header Globale -->
+      <header class="top-header">
+        <div class="header-breadcrumb" id="header-breadcrumb">
+          1. Inserisci Fonti & Coda Input
+        </div>
+        <div class="header-actions">
+          <div class="options-dropdown" id="options-dropdown">
+            <button id="btn-options-toggle" class="btn btn-secondary btn-sm" type="button" title="Opzioni e Impostazioni">
+              ⚙ Opzioni ▾
+            </button>
+            <div id="options-menu" class="options-menu hidden">
+              <button id="theme-toggle" class="options-item" type="button">
+                <svg id="theme-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="5"></circle>
+                  <line x1="12" y1="1" x2="12" y2="3"></line>
+                  <line x1="12" y1="21" x2="12" y2="23"></line>
+                  <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                  <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                  <line x1="1" y1="12" x2="3" y2="12"></line>
+                  <line x1="21" y1="12" x2="23" y2="12"></line>
+                  <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                  <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                </svg>
+                <span id="theme-toggle-label">Tema Chiaro</span>
+              </button>
+              <div class="options-divider"></div>
+              <button id="btn-delete-all-options" class="options-item options-item-danger" type="button">
+                🗑 Svuota Tutte le Fonti
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- VISTA 1: Inserisci Fonti & Coda Input -->
+      <section id="view-ingest" class="view-panel active">
+        <div class="grid-2col">
+          <!-- Dropzone Multi-File -->
+          <div class="glass-card">
+            <div class="card-header-flex">
+              <div>
+                <h3>Carica Documenti (Multi-File)</h3>
+                <p class="card-desc" style="margin-bottom:0.25rem;">Trascina file Office <code>.docx</code>, <code>.doc</code>, <code>.pdf</code>, <code>.txt</code>, <code>.md</code>. Verranno estratti, divisi in chunk e sintetizzati automaticamente.</p>
+              </div>
+              <button id="btn-reload-input-hero" class="btn btn-secondary btn-sm" title="Elabora tutti i file copiati manualmente nella cartella input/">
+                🔄 Ricarica da Cartella Input
+              </button>
+            </div>
+            <div class="dropzone" id="file-dropzone" style="margin-top:0.75rem;">
+              <input type="file" id="file-input" multiple accept=".pdf,.txt,.md,.docx,.doc" style="display:none;">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"></path>
+                <path d="M12 12v9"></path>
+                <path d="m16 16-4-4-4 4"></path>
+              </svg>
+              <p><strong>Trascina qui i tuoi documenti</strong> oppure <span class="link-btn">seleziona dal computer</span></p>
+              <span class="file-hint">Office Word (.docx, .doc), PDF con OCR integrato, Markdown (.md), Testo puro (.txt)</span>
+            </div>
+
+            <!-- Barra di Avanzamento con Contatore Multi-File y/x -->
+            <div id="upload-progress-container" class="upload-progress-card hidden">
+              <div class="progress-header">
+                <div class="progress-info">
+                  <span id="upload-counter-badge" class="badge-counter hidden">
+                    File <strong id="upload-counter-y">1</strong>/<span id="upload-counter-x">1</span>
+                  </span>
+                  <span id="upload-current-filename" class="progress-filename">Preparazione file...</span>
+                </div>
+                <span id="upload-progress-pct" class="progress-pct">0%</span>
+              </div>
+              <div class="progress-track">
+                <div id="upload-progress-bar" class="progress-bar-fill" style="width: 0%;"></div>
+              </div>
+              <div class="progress-footer">
+                <span id="upload-substatus" class="progress-substatus">Inizializzazione elaborazione...</span>
+              </div>
+            </div>
+
+            <div id="upload-status" class="status-box hidden"></div>
+          </div>
+
+          <!-- Acquisizione Pagina Web -->
+          <div class="glass-card">
+            <h3>Acquisizione Pagina Web (Snapshot Statico)</h3>
+            <p class="card-desc">Salva articoli o pagine web come snapshot statico permanente nel tuo Second Brain, immuni da modifiche future o link rotti.</p>
+            <div class="form-group">
+              <label for="web-url">URL Pagina Web:</label>
+              <input type="url" id="web-url" placeholder="https://example.com/articolo-interessante">
+            </div>
+            <div class="form-group">
+              <label for="web-title">Titolo Personalizzato (opzionale):</label>
+              <input type="text" id="web-title" placeholder="Es. Guida ai Modelli LLM Locali">
+            </div>
+            <div class="btn-group">
+              <button id="btn-check-url" class="btn btn-secondary">
+                1. Verifica Accessibilità Link
+              </button>
+              <button id="btn-import-url" class="btn btn-primary" disabled>
+                2. Importa e Sintetizza Pagina Web
+              </button>
+            </div>
+            <div id="url-check-result" class="status-box hidden"></div>
+          </div>
+
+          <!-- Inserimento Nota Diretta -->
+          <div class="glass-card">
+            <h3>Crea Nota / Testo Libero</h3>
+            <p class="card-desc">Incolla appunti, bozze, trascrizioni o pensieri da sintetizzare ed archiviare.</p>
+            <div class="form-group">
+              <label for="note-title">Titolo della Nota:</label>
+              <input type="text" id="note-title" placeholder="Es. Riflessioni sull'Architettura RAG">
+            </div>
+            <div class="form-group">
+              <label for="note-content">Contenuto Testuale:</label>
+              <textarea id="note-content" rows="6" placeholder="Scrivi o incolla qui il testo..."></textarea>
+            </div>
+            <button id="btn-save-text" class="btn btn-primary">Sintetizza nel Second Brain</button>
+            <div id="text-save-status" class="status-box hidden"></div>
+          </div>
+
+          <!-- Pannello Cartella Input e Log -->
+          <div class="glass-card">
+            <div class="card-header-flex">
+              <h3>Cartella <code>input/</code> & File Watcher</h3>
+              <button id="btn-scan-folder" class="btn btn-secondary btn-sm">Processa Cartella Input Ora</button>
+            </div>
+            <p class="card-desc">I file copiati direttamente nella cartella <code>input/</code> vengono processati in automatico dal watcher in background.</p>
+
+            <!-- Barra di Avanzamento Scansione Cartella input/ -->
+            <div id="scan-progress-container" class="upload-progress-card hidden" style="margin-bottom: 12px;">
+              <div class="progress-header">
+                <div class="progress-info">
+                  <span id="scan-counter-badge" class="badge-counter hidden">
+                    File <strong id="scan-counter-y">1</strong>/<span id="scan-counter-x">1</span>
+                  </span>
+                  <span id="scan-current-filename" class="progress-filename">Scansione cartella input/...</span>
+                </div>
+                <span id="scan-progress-pct" class="progress-pct">0%</span>
+              </div>
+              <div class="progress-track">
+                <div id="scan-progress-bar" class="progress-bar-fill" style="width: 0%;"></div>
+              </div>
+              <div class="progress-footer">
+                <span id="scan-substatus" class="progress-substatus">Inizializzazione scansione...</span>
+              </div>
+            </div>
+
+            <div class="scan-log-box" id="scan-log-box">
+              <div class="log-line text-muted">In attesa di scansione...</div>
+            </div>
+          </div>
+
+          <!-- Fonti lavorate nell'ultimo inserimento -->
+          <div class="glass-card" style="grid-column: 1 / -1;">
+            <div class="card-header-flex">
+              <div>
+                <h3>Fonti dell'Ultimo Inserimento</h3>
+                <p class="card-desc" style="margin-bottom:0;">Elenco delle fonti elaborate nell'ultima operazione di caricamento o scansione. Tutte le fonti archiviate restano sempre disponibili nel Vault.</p>
+              </div>
+            </div>
+            <div id="ingest-processed-list" class="processed-manage-list" style="margin-top:14px;">
+              <div class="text-muted">Nessuna fonte elaborata nell'ultimo inserimento.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA 2: Esplora Vault -->
+      <section id="view-vault" class="view-panel">
+        <div class="vault-container">
+          <!-- Colonna Sinistra: Ricerca & Elenco Note -->
+          <div class="vault-list-col">
+            <div class="vault-filter-bar">
+              <input type="text" id="vault-search" placeholder="Cerca nel titolo o nella sintesi...">
+              <div class="filter-row" style="display:flex; gap:8px; align-items:center;">
+                <div style="flex:1; display:flex; flex-direction:column; gap:3px;">
+                  <label for="vault-type-filter" class="filter-label">Tipo Fonte</label>
+                  <select id="vault-type-filter">
+                    <option value="">Tutte le Fonti</option>
+                    <option value="pdf">PDF</option>
+                    <option value="web">Web Snapshot</option>
+                    <option value="text">Testo</option>
+                  </select>
+                </div>
+                <div style="flex:1; display:flex; flex-direction:column; gap:3px;">
+                  <label for="vault-sort" class="filter-label">Ordina per</label>
+                  <select id="vault-sort" title="Ordina note">
+                    <option value="recent">Più recenti</option>
+                    <option value="links">Più collegati</option>
+                    <option value="title">Titolo A-Z</option>
+                  </select>
+                </div>
+              </div>
+              <div class="filter-label" style="margin-top:2px;">Filtra per Tag</div>
+              <div class="tags-cloud" id="vault-tags-cloud">
+                <!-- Tag pills generate dinamicamente -->
+              </div>
+              <div id="vault-active-filter-bar" class="active-filter-bar hidden"></div>
+              <div id="vault-results-count" class="vault-results-count"></div>
+            </div>
+            <div class="notes-cards-list" id="notes-cards-list">
+              <!-- Note popolate via JS -->
+            </div>
+          </div>
+
+          <!-- Colonna Destra: Lettore & Editor Scheda -->
+          <div class="vault-detail-col" id="vault-detail-col">
+            <div class="empty-state">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+                <polyline points="10 9 9 9 8 9"></polyline>
+              </svg>
+              <p>Seleziona una nota dall'elenco a sinistra per visualizzare la scheda, i collegamenti e i dettagli.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA 3: Grafo della Conoscenza -->
+      <section id="view-graph" class="view-panel">
+        <div class="graph-wrapper">
+          <div class="graph-toolbar">
+            <div class="graph-legend">
+              <span class="legend-dot dot-pdf"></span> PDF
+              <span class="legend-dot dot-web"></span> Web
+              <span class="legend-dot dot-text"></span> Testo
+              <span class="legend-dot dot-tag"></span> Tag
+            </div>
+            <div class="graph-controls">
+              <input type="text" id="graph-search-input" class="graph-search-input" placeholder="Cerca nodo...">
+              <button id="btn-graph-toggle-tags" class="btn btn-secondary btn-sm" title="Mostra o nascondi nodi Tag">Nascondi Tag</button>
+              <button id="btn-graph-reset" class="btn btn-secondary btn-sm" title="Reimposta vista zoom e pan">Reset Vista</button>
+              <button id="btn-graph-refresh" class="btn btn-secondary btn-sm" title="Ricarica nodi e archi">Aggiorna Grafo</button>
+            </div>
+          </div>
+          <div class="graph-canvas-container" id="graph-canvas-container">
+            <canvas id="knowledge-graph"></canvas>
+            <!-- Preview card a scomparsa per il nodo selezionato -->
+            <div id="graph-node-preview" class="graph-node-preview hidden">
+              <button id="btn-preview-close" class="btn-icon graph-preview-close" title="Chiudi anteprima">&times;</button>
+              <h4 id="preview-node-title">Titolo Nodo</h4>
+              <div class="node-meta" id="preview-node-meta">Tipo • Data</div>
+              <p id="preview-node-summary">Sintesi del nodo...</p>
+              <button id="btn-preview-open" class="btn btn-primary btn-sm">Apri nel Vault</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA 4: Chat RAG & Ricerca Semantica -->
+      <section id="view-chat" class="view-panel">
+        <div class="chat-container">
+          <!-- Header Chat con Opzioni Filtro ed Export -->
+          <div class="chat-header">
+            <div class="chat-filters">
+              <select id="chat-tag-filter">
+                <option value="">Tutti i Tag</option>
+              </select>
+              <select id="chat-source-filter">
+                <option value="">Tutti i Tipi</option>
+                <option value="pdf">Solo PDF</option>
+                <option value="web">Solo Web</option>
+                <option value="text">Solo Note Dirette</option>
+              </select>
+            </div>
+            <div class="chat-export-action" style="display:flex; gap:8px; align-items:center;">
+              <button id="btn-clear-chat" class="btn btn-secondary btn-sm" title="Avvia una nuova conversazione pulita">
+                🗑 Nuova Chat
+              </button>
+              <button id="btn-export-pdf" class="btn btn-secondary" title="Esporta l'ultima ricerca o sintesi in un elegante documento PDF con citazioni verificate">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="12" y1="18" x2="12" y2="12"></line>
+                  <line x1="9" y1="15" x2="12" y2="12"></line>
+                  <line x1="15" y1="15" x2="12" y2="12"></line>
+                </svg>
+                Esporta Ultima Ricerca in PDF
+              </button>
+            </div>
+          </div>
+
+          <!-- Suggerimenti di Domande Intelligenti -->
+          <div class="chat-suggestions" id="chat-suggestions">
+            <button class="suggestion-chip">Quali sono i collegamenti principali tra le fonti in archivio?</button>
+            <button class="suggestion-chip">Riassumi i concetti chiave e i dati numerici rilevanti</button>
+            <button class="suggestion-chip">Quali conclusioni o trend emergono dai documenti?</button>
+          </div>
+
+          <!-- Area Messaggi -->
+          <div class="chat-messages" id="chat-messages">
+            <div class="chat-bubble assistant-bubble">
+              <div class="bubble-header">
+                <span class="sender-name">Second Brain Assistant</span>
+              </div>
+              <div class="bubble-content">
+                Ciao! Sono il tuo assistente Second Brain basato sul motore LLM locale. Fai una domanda per esplorare la tua base di conoscenza: recupererò i chunk più pertinenti e formulerò risposte puntuali corredate da citazioni verificate.
+              </div>
+            </div>
+          </div>
+
+          <!-- Barra Invio Domanda -->
+          <div class="chat-input-area">
+            <textarea id="chat-input" rows="2" placeholder="Fai una domanda sulle tue note e documenti... (Premi Invio per inviare, Shift+Invio per a capo)"></textarea>
+            <button id="btn-send-chat" class="btn btn-primary">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Modifica Nota -->
+  <div id="edit-note-modal" class="modal-overlay hidden">
+    <div class="modal-content glass-card">
+      <div class="modal-header">
+        <h3>Modifica Nota nel Vault</h3>
+        <button id="btn-close-edit-modal" class="btn-icon">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-note-id">
+        <div class="form-group">
+          <label for="edit-note-title">Titolo:</label>
+          <input type="text" id="edit-note-title">
+        </div>
+        <div class="form-group">
+          <label for="edit-note-tags">Tag (separati da virgola):</label>
+          <input type="text" id="edit-note-tags" placeholder="ai, ricerca, architettura">
+        </div>
+        <div class="form-group">
+          <label for="edit-note-summary">Sintesi Strutturata (Markdown):</label>
+          <textarea id="edit-note-summary" rows="12"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-cancel-edit" class="btn btn-secondary">Annulla</button>
+        <button id="btn-save-edit" class="btn btn-primary">Salva Modifiche</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="/static/app.js?v=20261120"></script>
+</body>
+</html>

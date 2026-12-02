@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Environment & secrets
+.env
+.env.local
+
+# User documents, notes, database & exports (keep folder structure via .gitkeep)
+input/*
+!input/.gitkeep
+!input/failed/
+input/failed/*
+!input/failed/.gitkeep
+
+processed/raw/*
+!processed/raw/.gitkeep
+processed/notes/*
+!processed/notes/.gitkeep
+processed/exports/*
+!processed/exports/.gitkeep
+processed/index/*
+!processed/index/.gitkeep
+
+# Local GGUF models & portable runtime binaries
+models/
+runtime/
+dist/
+build/
+build_cache/
+*.gguf
+*.zip
+*.tar.gz
+*.pdf
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Agent / Orchestrator artifacts
+.orchestrator/
+.agents/
+dashboard.html
+orchestrator.py
