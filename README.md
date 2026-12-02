@@ -12,7 +12,7 @@ A 100% local, privacy-first personal knowledge base and hybrid RAG (Retrieval-Au
 - **Hybrid RAG with Reciprocal Rank Fusion (RRF):** Combines exact lexical search (SQLite FTS5 + BM25) with semantic vector embeddings (`Qwen3-Embedding-0.6B-Q8_0.gguf` or fallback).
 - **Rich Document Ingestion:** Supports `.pdf`, `.docx`, `.doc`, `.txt`, `.md`, `.html`, and `.csv` via drag-and-drop upload or watched `input/` folder.
 - **Modern Web Workspace:** FastAPI + responsive HTML5/CSS3 UI with Knowledge Graph view, verified source citations, Markdown rendering, and PDF research report export.
-- **Cross-Platform & Windows Portable Builder:** One-click Linux launcher (`run_linux.sh`) plus a built-in builder (`build_windows_portable.py`) that generates a zero-install Windows x64 Portable bundle.
+- **Cross-Platform & Windows Portable Builder:** One-click Linux launcher (`run_linux.sh`) plus a built-in builder (`build_windows_portable.py`) that generates a zero-install Windows x64 Portable bundle (`Start_Second_Brain.bat` / `Stop_Second_Brain.bat`).
 
 ---
 

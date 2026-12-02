@@ -12,7 +12,7 @@ Un sistema personale di gestione della conoscenza e RAG ibrido (Retrieval-Augmen
 - **RAG Ibrido con Reciprocal Rank Fusion (RRF):** Combina ricerca lessicale esatta (SQLite FTS5 + BM25) e ricerca semantica vettoriale (`Qwen3-Embedding-0.6B-Q8_0.gguf` o fallback).
 - **Supporto Documentale Completo:** Indicizza `.pdf`, `.docx`, `.doc`, `.txt`, `.md`, `.html` e `.csv` tramite drag & drop dall'interfaccia web o cartella `input/`.
 - **Interfaccia Web Moderna:** UI FastAPI + HTML5/CSS3 con grafo della conoscenza, citazioni verificate delle fonti, rendering Markdown ed esportazione in PDF dei report di ricerca.
-- **Dual-Platform & Builder Windows Portable:** Launcher Linux "one-click" (`run_linux.sh`) e script `build_windows_portable.py` per generare un pacchetto Windows x64 Portable "zero-install".
+- **Dual-Platform & Builder Windows Portable:** Launcher Linux "one-click" (`run_linux.sh`) e script `build_windows_portable.py` per generare un pacchetto Windows x64 Portable "zero-install" (`Start_Second_Brain.bat` / `Stop_Second_Brain.bat`).
 
 ---
 
